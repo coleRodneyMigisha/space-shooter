@@ -3,7 +3,6 @@ from dataclasses import dataclass
 
 WIDTH, HEIGHT = 480, 640
 SHIP, ENEMY = 36, 32     # sizes in pixels
-SHIP_Y = HEIGHT - 60
 SHIP_SPEED = 320         # pixels per second
 RELOAD = 0.22            # seconds between shots
 KILLS_PER_LEVEL = 10
@@ -23,8 +22,9 @@ def touching(a, b, distance):
 class Game:
     """The whole game without any drawing. Call update() once per frame."""
 
-    def __init__(self):
-        self.ship = Thing(WIDTH / 2, SHIP_Y)
+    def __init__(self, height=HEIGHT):
+        self.height = height
+        self.ship = Thing(WIDTH / 2, height - 60)
         self.bullets, self.enemies = [], []
         self.score, self.kills, self.lives = 0, 0, 3
         self.reload = self.next_enemy = self.safe = 0
@@ -44,7 +44,7 @@ class Game:
 
         self.ship.x = max(SHIP / 2, min(WIDTH - SHIP / 2, self.ship.x + direction * SHIP_SPEED * seconds))
         if shooting and self.reload <= 0:
-            self.bullets.append(Thing(self.ship.x, SHIP_Y - SHIP / 2, -520))
+            self.bullets.append(Thing(self.ship.x, self.ship.y - SHIP / 2, -520))
             self.reload = RELOAD
         if self.next_enemy <= 0:
             speed = random.uniform(70, 110) + 18 * min(self.level, 15)
@@ -66,7 +66,7 @@ class Game:
 
         for enemy in self.enemies[:]:
             hit = touching(enemy, self.ship, (SHIP + ENEMY) / 2 - 6)
-            if hit or enemy.y > HEIGHT + ENEMY:
+            if hit or enemy.y > self.height + ENEMY:
                 self.enemies.remove(enemy)
                 if self.safe <= 0:
                     self.lives -= 1

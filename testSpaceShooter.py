@@ -2,7 +2,7 @@ import random
 import unittest
 
 from spaceShooterUI import follow
-from spaceShooterLogic import KILLS_PER_LEVEL, SHIP, SHIP_Y, WIDTH, Game, Thing
+from spaceShooterLogic import KILLS_PER_LEVEL, SHIP, WIDTH, Game, Thing
 
 FRAME = 1 / 60
 
@@ -46,7 +46,7 @@ class TestSpaceShooter(unittest.TestCase):
         game = self.quiet_game()
         for lives in (2, 1, 0):
             game.safe = 0
-            game.enemies = [Thing(game.ship.x, SHIP_Y, 0)]
+            game.enemies = [Thing(game.ship.x, game.ship.y, 0)]
             game.update(FRAME)
             self.assertEqual(game.lives, lives)
         self.assertTrue(game.over)

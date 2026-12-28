@@ -12,6 +12,12 @@ ON_PHONE = hasattr(sys, 'getandroidapilevel')
 PAUSE_BUTTON = pygame.Rect(WIDTH - 60, 0, 60, 50)
 
 
+def phone_height(display):
+    """Make the game as tall as the phone, so it fills the screen without stretching."""
+    long, short = max(display.current_w, display.current_h), min(display.current_w, display.current_h)
+    return max(HEIGHT, min(1200, WIDTH * long // max(short, 1)))
+
+
 def follow(finger_x, ship_x, seconds):
     """The direction, from -1 to 1, that takes the ship to the finger without overshooting."""
     return max(-1, min(1, (finger_x - ship_x) / (SHIP_SPEED * max(seconds, 0.001))))
@@ -41,7 +47,7 @@ def draw(screen, fonts, game, stars, paused):
         title = 'GAME OVER' if game.over else 'PAUSED'
         hint = 'tap to ' if ON_PHONE else 'R to ' if game.over else 'P to '
         hint += 'play again' if game.over else 'carry on'
-        for font, text, place in ((big, title, HEIGHT / 2 - 20), (small, hint, HEIGHT / 2 + 25)):
+        for font, text, place in ((big, title, game.height / 2 - 20), (small, hint, game.height / 2 + 25)):
             image = font.render(text, True, WHITE)
             screen.blit(image, image.get_rect(center=(WIDTH / 2, place)))
 
@@ -50,10 +56,11 @@ def main():
     pygame.init()
     pygame.display.set_icon(pygame.image.load(Path(__file__).with_name('space_shooter_logo.png')))
     pygame.display.set_caption('space shooter: arrows move, space shoots, P pauses, R restarts')
-    screen = pygame.display.set_mode((WIDTH, HEIGHT), pygame.SCALED | pygame.RESIZABLE)
+    height = phone_height(pygame.display.Info()) if ON_PHONE else HEIGHT
+    screen = pygame.display.set_mode((WIDTH, height), pygame.SCALED | pygame.RESIZABLE)
     fonts = pygame.font.Font(None, 56), pygame.font.Font(None, 26)
-    stars = [(random.randrange(WIDTH), random.randrange(HEIGHT)) for _ in range(80)]
-    clock, game, paused = pygame.time.Clock(), Game(), False
+    stars = [(random.randrange(WIDTH), random.randrange(height)) for _ in range(80)]
+    clock, game, paused = pygame.time.Clock(), Game(height), False
     finger = None  # where the finger (or the mouse) is held down
 
     while True:
@@ -66,7 +73,7 @@ def main():
                 paused, finger = True, None
             if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                 if game.over:
-                    game, paused = Game(), False
+                    game, paused = Game(height), False
                 elif paused or PAUSE_BUTTON.collidepoint(event.pos):
                     paused = not paused
                 else:
@@ -82,7 +89,7 @@ def main():
                 if event.key == pygame.K_p:
                     paused = not paused
                 elif event.key == pygame.K_r:
-                    game, paused = Game(), False
+                    game, paused = Game(height), False
         if not paused:
             keys = pygame.key.get_pressed()
             direction = (keys[pygame.K_RIGHT] or keys[pygame.K_d]) - (keys[pygame.K_LEFT] or keys[pygame.K_a])
